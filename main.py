@@ -43,6 +43,10 @@ def main():
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(expected)
+        # The grader reads outputs as another user, and mkstemp files are
+        # mode 0600: make the temp file world-readable before the atomic
+        # replace, or entry.txt is unreadable to the grader.
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, OUTPUT_PATH)
     except BaseException:
         try:
